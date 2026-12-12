@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Relate Patent Citation Demo 2026-11-26</title>
+    <!-- Fully local: no webfonts or any other network requests; system font stacks only. -->
+    <style>
+      :root {
+        --paper: #faf6ec;
+        --paper-deep: #f3ecd9;
+        --card: #fffdf6;
+        --ink: #2b2519;
+        --ink-soft: #5c5340;
+        --line: #ddd2b8;
+        --line-strong: #b8a97f;
+        --accent: #8a4b12;
+        --accent-soft: #f7ead2;
+        --banner-a-bg: #fbeec3;
+        --banner-a-line: #c99a1d;
+        --banner-b-bg: #eef0dd;
+        --banner-b-line: #7d8148;
+        --hop1: #fdf3e0;
+        --hop2: #eef0dd;
+        --chip-line: #cbbd93;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 18px 40px; }
+
+      /* ---------- banners ---------- */
+      .banner {
+        border: 2px solid;
+        border-radius: 6px;
+        padding: 14px 18px;
+        margin: 0 0 12px;
+        font-size: 1.02rem;
+        font-weight: 700;
+        line-height: 1.6;
+      }
+      .banner-a { background: var(--banner-a-bg); border-color: var(--banner-a-line); }
+      .banner-b { background: var(--banner-b-bg); border-color: var(--banner-b-line); font-size: 0.98rem; }
+      .banner .tag {
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        border: 1.5px solid currentColor;
+        border-radius: 999px;
+        padding: 1px 10px;
+        margin-right: 10px;
+        vertical-align: 2px;
+        white-space: nowrap;
+      }
+
+      /* ---------- headings ---------- */
+      h1 {
+        font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+        font-size: 1.9rem;
+        line-height: 1.25;
+        margin: 26px 0 4px;
+        font-weight: 700;
+      }
+      .subtitle { color: var(--ink-soft); margin: 0 0 8px; font-size: 0.98rem; }
+      h2 {
+        font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin: 34px 0 10px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid var(--line-strong);
+      }
+      p { margin: 8px 0; }
+      .lede { font-size: 1.05rem; }
+      code, .mono {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.92em;
+      }
+
+      /* ---------- tables ---------- */
+      .table-scroll { overflow-x: auto; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--card);
+        border: 1.5px solid var(--line-strong);
+        border-radius: 6px;
+        overflow: hidden;
+        font-size: 0.97rem;
+      }
+      th, td { padding: 8px 14px; text-align: left; vertical-align: top; }
+      thead th {
+        background: var(--paper-deep);
+        border-bottom: 1.5px solid var(--line-strong);
+        font-weight: 700;
+      }
+      tbody tr + tr td { border-top: 1px solid var(--line); }
+      td.id { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 700; white-space: nowrap; width: 130px; }
+      .edges {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .edge {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 7px 12px;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.92rem;
+        text-align: center;
+      }
+      .edge .arr { color: var(--accent); font-weight: 700; padding: 0 4px; }
+      .subhead { font-weight: 700; margin: 18px 0 4px; }
+      .note { color: var(--ink-soft); font-size: 0.92rem; }
+
+      /* ---------- query ---------- */
+      .query-box {
+        background: var(--card);
+        border: 1.5px solid var(--line-strong);
+        border-radius: 8px;
+        padding: 18px;
+      }
+      .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+      .field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; }
+      .field label { font-weight: 700; font-size: 0.95rem; }
+      select {
+        font: inherit;
+        padding: 8px 12px;
+        border: 1.5px solid var(--line-strong);
+        border-radius: 6px;
+        background: var(--paper);
+        color: var(--ink);
+        min-height: 44px;
+      }
+      button.run {
+        font: inherit;
+        font-weight: 700;
+        background: var(--accent);
+        color: #fff8ea;
+        border: none;
+        border-radius: 6px;
+        padding: 10px 22px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      button.run:hover { background: #74400e; }
+      button.run:active { transform: translateY(1px); }
+      .results { margin-top: 18px; display: grid; gap: 12px; }
+      .result-block {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 12px 16px;
+        background: var(--paper);
+      }
+      .result-block.hop1 { background: var(--hop1); }
+      .result-block.hop2 { background: var(--hop2); }
+      .result-title { font-weight: 700; margin: 0 0 8px; }
+      .result-title .count { color: var(--accent); }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        background: var(--card);
+        border: 1px solid var(--chip-line);
+        border-radius: 999px;
+        padding: 4px 14px;
+        font-size: 0.93rem;
+      }
+      .chip b { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+      .empty { color: var(--ink-soft); }
+
+      /* ---------- diagram ---------- */
+      .diagram-box {
+        background: var(--card);
+        border: 1.5px solid var(--line-strong);
+        border-radius: 8px;
+        padding: 14px 10px 8px;
+      }
+      .diagram-box svg { display: block; width: 100%; height: auto; }
+      .layer-label { font-size: 12px; fill: var(--ink-soft); font-weight: 700; letter-spacing: 0.06em; }
+      .node-rect { fill: var(--paper); stroke: var(--line-strong); stroke-width: 1.5; }
+      .node-rect.seed { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+      .node-id { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; font-weight: 700; fill: var(--ink); text-anchor: middle; }
+      .node-name { font-size: 11.5px; fill: var(--ink-soft); text-anchor: middle; }
+      .edge-line { stroke: #a08c5a; stroke-width: 1.6; fill: none; }
+
+      /* ---------- lists ---------- */
+      ul.checklist { margin: 8px 0; padding-left: 1.4em; }
+      ul.checklist li { margin: 7px 0; }
+      ul.checklist li::marker { color: var(--accent); }
+      .score { font-weight: 700; }
+
+      footer {
+        margin-top: 40px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        color: var(--ink-soft);
+        font-size: 0.85rem;
+      }
+      footer a { color: var(--accent); word-break: break-all; }
+
+      @media (max-width: 560px) {
+        h1 { font-size: 1.55rem; }
+        .banner { font-size: 0.97rem; padding: 12px 14px; }
+        .controls { flex-direction: column; align-items: stretch; }
+        button.run { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- Banner 1: proposed question, pending founder decision -->
+      <div class="banner banner-a" role="note">
+        <span class="tag">拟议 · 待定</span>演示问题为拟议、待创始人一句话定，定后即换。—— 方向 A（专利引用追溯）拟议问题：“给定一项专利，追溯引用它的专利有哪些、再追一层。”
+      </div>
+      <!-- Banner 2: local-only demo status -->
+      <div class="banner banner-b" role="note">
+        <span class="tag">本地演示</span>本地演示 · 种子数据为合成演示数据（DEMO-xxx），不是真实专利，专有细节不出演示材料。
+      </div>
+
+      <h1>专利引用追溯：两跳查询演示</h1>
+      <p class="subtitle">Relate by Neo4j · 方向 A · 本地最小演示（全部在浏览器内运行，不连任何服务）</p>
+
+      <h2>演示问题</h2>
+      <p class="lede">给定一项专利，找出<strong>引用它</strong>的专利（一跳），再找出引用那些专利的专利（二跳）。</p>
+      <p>换句话说：从一项种子专利出发，沿“被引用”方向往外走两层——第一层是谁引用了它，第二层又是谁引用了第一层。</p>
+
+      <h2>种子数据（合成）</h2>
+      <p>共 <strong>8 个节点</strong>、<strong>8 条引用边</strong>。全部为合成演示数据，编号 DEMO-xxx，不对应任何真实专利。</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">编号</th><th scope="col">名称</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="id">DEMO-001</td><td>可折叠显示屏铰链总成</td></tr>
+            <tr><td class="id">DEMO-002</td><td>柔性 OLED 面板贴合工艺</td></tr>
+            <tr><td class="id">DEMO-003</td><td>铰链扭矩控制机构</td></tr>
+            <tr><td class="id">DEMO-004</td><td>可折叠设备外壳</td></tr>
+            <tr><td class="id">DEMO-005</td><td>显示屏折痕补偿层</td></tr>
+            <tr><td class="id">DEMO-006</td><td>铰链润滑通道</td></tr>
+            <tr><td class="id">DEMO-007</td><td>可折叠手机天线布线</td></tr>
+            <tr><td class="id">DEMO-008</td><td>铰链耐久测试台</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="subhead">引用边（A 引用 B，读作 A → B）</p>
+      <div class="edges" aria-label="引用边列表">
+        <div class="edge">DEMO-003 <span class="arr">→</span> DEMO-001</div>
+        <div class="edge">DEMO-004 <span class="arr">→</span> DEMO-001</div>
+        <div class="edge">DEMO-005 <span class="arr">→</span> DEMO-002</div>
+        <div class="edge">DEMO-006 <span class="arr">→</span> DEMO-003</div>
+        <div class="edge">DEMO-007 <span class="arr">→</span> DEMO-004</div>
+        <div class="edge">DEMO-008 <span class="arr">→</span> DEMO-003</div>
+        <div class="edge">DEMO-005 <span class="arr">→</span> DEMO-001</div>
+        <div class="edge">DEMO-007 <span class="arr">→</span> DEMO-001</div>
+      </div>
+
+      <h2>运行两跳追溯</h2>
+      <div class="query-box">
+        <div class="controls">
+          <div class="field">
+            <label for="seed-select">种子专利</label>
+            <select id="seed-select">
+              <option value="DEMO-001" selected>DEMO-001 · 可折叠显示屏铰链总成</option>
+              <option value="DEMO-002">DEMO-002 · 柔性 OLED 面板贴合工艺</option>
+              <option value="DEMO-003">DEMO-003 · 铰链扭矩控制机构</option>
+              <option value="DEMO-004">DEMO-004 · 可折叠设备外壳</option>
+            </select>
+          </div>
+          <button type="button" class="run" id="run-btn">运行两跳追溯</button>
+        </div>
+        <div class="results" id="results" aria-live="polite"></div>
+      </div>
+      <p class="note">查询逻辑由页面内 JavaScript 在浏览器本地执行：先按引用边反向建索引（被引用者 → 引用者），再从种子出发走两层，并去掉已出现在种子与一跳中的重复项。</p>
+
+      <h2>引用关系示意图</h2>
+      <div class="diagram-box">
+        <svg viewBox="0 0 720 348" role="img" aria-label="引用关系示意图：DEMO-001 在上层，DEMO-003、004、005、007 在中层，DEMO-006、008、002 在下层，箭头由引用者指向被引用者">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#a08c5a"></path>
+            </marker>
+          </defs>
+
+          <!-- edges: from citing node up to cited node -->
+          <line class="edge-line" x1="104" y1="142" x2="322" y2="74" marker-end="url(#arrow)"></line>
+          <line class="edge-line" x1="272" y1="142" x2="346" y2="74" marker-end="url(#arrow)"></line>
+          <line class="edge-line" x1="452" y1="142" x2="388" y2="74" marker-end="url(#arrow)"></line>
+          <line class="edge-line" x1="618" y1="142" x2="404" y2="74" marker-end="url(#arrow)"></line>
+          <path class="edge-line" d="M 618 142 L 618 112 L 306 112 L 306 140" marker-end="url(#arrow)"></path>
+          <line class="edge-line" x1="84" y1="264" x2="98" y2="196" marker-end="url(#arrow)"></line>
+          <line class="edge-line" x1="212" y1="264" x2="118" y2="196" marker-end="url(#arrow)"></line>
+          <line class="edge-line" x1="458" y1="196" x2="484" y2="260" marker-end="url(#arrow)"></line>
+
+          <!-- layer labels -->
+          <text class="layer-label" x="8" y="16">上层 · 被追溯的种子</text>
+          <text class="layer-label" x="8" y="136">中层 · 一跳（引用种子）</text>
+          <text class="layer-label" x="8" y="256">下层 · 二跳（引用一跳）</text>
+
+          <!-- top layer -->
+          <g>
+            <rect class="node-rect seed" x="295" y="24" width="130" height="48" rx="8"></rect>
+            <text class="node-id" x="360" y="46">DEMO-001</text>
+            <text class="node-name" x="360" y="63">铰链总成</text>
+          </g>
+
+          <!-- middle layer -->
+          <g>
+            <rect class="node-rect" x="40" y="144" width="128" height="48" rx="8"></rect>
+            <text class="node-id" x="104" y="166">DEMO-003</text>
+            <text class="node-name" x="104" y="183">铰链扭矩控制机构</text>
+          </g>
+          <g>
+            <rect class="node-rect" x="208" y="144" width="128" height="48" rx="8"></rect>
+            <text class="node-id" x="272" y="166">DEMO-004</text>
+            <text class="node-name" x="272" y="183">可折叠设备外壳</text>
+          </g>
+          <g>
+            <rect class="node-rect" x="388" y="144" width="128" height="48" rx="8"></rect>
+            <text class="node-id" x="452" y="166">DEMO-005</text>
+            <text class="node-name" x="452" y="183">显示屏折痕补偿层</text>
+          </g>
+          <g>
+            <rect class="node-rect" x="554" y="144" width="128" height="48" rx="8"></rect>
+            <text class="node-id" x="618" y="166">DEMO-007</text>
+            <text class="node-name" x="618" y="183">可折叠手机天线布线</text>
+          </g>
+
+          <!-- bottom layer -->
+          <g>
+            <rect class="node-rect" x="20" y="264" width="128" height="48" rx="8"></rect>
+            <text class="node-id" x="84" y="286">DEMO-006</text>
+            <text class="node-name" x="84" y="303">铰链润滑通道</text>
+          </g>
+          <g>
+            <rect class="node-rect" x="160" y="264" width="128" height="48" rx="8"></rect>
+            <text class="node-id" x="224" y="286">DEMO-008</text>
+            <text class="node-name" x="224" y="303">铰链耐久测试台</text>
+          </g>
+          <g>
+            <rect class="node-rect" x="424" y="264" width="128" height="48" rx="8"></rect>
+            <text class="node-id" x="488" y="286">DEMO-002</text>
+            <text class="node-name" x="488" y="303">柔性 OLED 面板贴合工艺</text>
+          </g>
+        </svg>
+      </div>
+      <p class="note">读图说明：线表示引用关系，<strong>箭头方向为下层引用上层</strong>——箭头一律由引用者指向被引用者。例如 DEMO-006、DEMO-008 在下层，箭头向上指向它们所引用的 DEMO-003。有一条方向例外：DEMO-002 虽排在下层，却是被中层 DEMO-005 引用的对象，故这条边的箭头由 DEMO-005 向下指向 DEMO-002（本图以种子 DEMO-001 为追溯起点分层，DEMO-002 不在 DEMO-001 的两跳之内）。</p>
+
+      <h2>与 Relate 规则的对照（2026-11-26 核查）</h2>
+      <ul class="checklist">
+        <li><strong>投稿截止：</strong>2026-12-11 18:00 PST，即 20:00 阿省时间，逾期不受理。</li>
+        <li><strong>演示形式：</strong>最长 2 分钟视频，或可运行演示链接＋截图。</li>
+        <li><strong>完整投稿另须：</strong>公开 GitHub 仓库（打 relate 主题标签，保持公开至评审结束）、安装运行说明、所用产品／第三方／AI 工具说明。</li>
+        <li><strong>参赛条件：</strong>新项目（2026-11-11 之后启动）、团队 1–4 人、须披露重大 AI 使用。</li>
+        <li><strong>评分（100 分）：</strong>Relate 与关联上下文 <span class="score">30</span>、功能与完整性 <span class="score">25</span>、有用性 <span class="score">20</span>、文档与可复现性 <span class="score">15</span>、创意 <span class="score">10</span>。</li>
+        <li><strong>时间线：</strong>评审 12-12 至 12-16，获奖 12-17 公布。</li>
+        <li><strong>奖品：</strong>总计 US$6,197。</li>
+      </ul>
+
+      <h2>本演示未做的事</h2>
+      <ul class="checklist">
+        <li>未连 Neo4j 云服务，全部数据在浏览器本地跑。</li>
+        <li>种子数据为合成数据，不含任何真实专利号、真实项目细节。</li>
+        <li>演示问题待创始人一句话定，定后换问题、换种子数据，演示稿同步换。</li>
+      </ul>
+
+      <footer>
+        核查日期 2026-11-26（卡尔加里本地）。规则页：<a href="https://relate.devpost.com/rules" target="_blank" rel="noopener">https://relate.devpost.com/rules</a>
+      </footer>
+
+    </main>
+
+    <script>
+      // Seed data: synthetic demo patents only (DEMO-xxx), no real patent numbers.
+      var NODES = {
+        "DEMO-001": "可折叠显示屏铰链总成",
+        "DEMO-002": "柔性 OLED 面板贴合工艺",
+        "DEMO-003": "铰链扭矩控制机构",
+        "DEMO-004": "可折叠设备外壳",
+        "DEMO-005": "显示屏折痕补偿层",
+        "DEMO-006": "铰链润滑通道",
+        "DEMO-007": "可折叠手机天线布线",
+        "DEMO-008": "铰链耐久测试台"
+      };
+      // Citation edges: [citing, cited] -- A cites B.
+      var EDGES = [
+        ["DEMO-003", "DEMO-001"],
+        ["DEMO-004", "DEMO-001"],
+        ["DEMO-005", "DEMO-002"],
+        ["DEMO-006", "DEMO-003"],
+        ["DEMO-007", "DEMO-004"],
+        ["DEMO-008", "DEMO-003"],
+        ["DEMO-005", "DEMO-001"],
+        ["DEMO-007", "DEMO-001"]
+      ];
+
+      // Reverse index: cited id -> list of citing ids.
+      var citedBy = {};
+      Object.keys(NODES).forEach(function (id) { citedBy[id] = []; });
+      EDGES.forEach(function (e) { citedBy[e[1]].push(e[0]); });
+
+      function twoHop(seed) {
+        var hop1 = citedBy[seed].slice().sort();
+        var seen = {};
+        seen[seed] = true;
+        hop1.forEach(function (id) { seen[id] = true; });
+        var hop2set = {};
+        hop1.forEach(function (id) {
+          citedBy[id].forEach(function (next) {
+            if (!seen[next]) hop2set[next] = true;
+          });
+        });
+        return { hop1: hop1, hop2: Object.keys(hop2set).sort() };
+      }
+
+      function chipHTML(id) {
+        return '<span class="chip"><b>' + id + "</b> · " + NODES[id] + "</span>";
+      }
+
+      function blockHTML(title, ids, cls) {
+        var inner;
+        if (ids.length === 0) {
+          inner = '<span class="empty">无</span>';
+        } else {
+          inner = ids.map(chipHTML).join("");
+        }
+        return (
+          '<div class="result-block ' + cls + '">' +
+          '<p class="result-title">' + title +
+          '（<span class="count">' + ids.length + " 项</span>）</p>" +
+          '<div class="chips">' + inner + "</div></div>"
+        );
+      }
+
+      function runQuery() {
+        var seed = document.getElementById("seed-select").value;
+        var r = twoHop(seed);
+        var html =
+          '<div class="result-block"><p class="result-title">种子专利</p>' +
+          '<div class="chips">' + chipHTML(seed) + "</div></div>" +
+          blockHTML("一跳结果 · 引用种子的专利", r.hop1, "hop1") +
+          blockHTML("二跳结果 · 引用一跳专利的专利", r.hop2, "hop2");
+        document.getElementById("results").innerHTML = html;
+      }
+
+      document.getElementById("run-btn").addEventListener("click", runQuery);
+      // Show the default seed (DEMO-001) result on load so the demo is readable at a glance.
+      runQuery();
+    </script>
+  </body>
+</html>
